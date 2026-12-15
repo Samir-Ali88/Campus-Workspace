@@ -58,14 +58,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    if (!isFirebaseConfigured || !auth) {
+    const firebaseAuth = auth;
+    if (!isFirebaseConfigured || !firebaseAuth) {
       setLoading(false);
       return;
     }
 
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+    const unsubscribe = onAuthStateChanged(firebaseAuth, async (firebaseUser) => {
       if (firebaseUser && !isInstitutionalEmail(firebaseUser.email)) {
-        await signOut(auth);
+        await signOut(firebaseAuth);
         setUser(null);
         setIsEmailVerified(false);
         setLoading(false);
@@ -125,6 +126,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       await credential.user.reload();
+      await credential.user.getIdToken(true);
       const refreshedUser = firebaseAuth.currentUser;
       const verified = Boolean(refreshedUser?.emailVerified);
       setUser(refreshedUser);
@@ -160,6 +162,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     await signedInUser.reload();
+    await signedInUser.getIdToken(true);
     const refreshedUser = firebaseAuth.currentUser;
     const verified = Boolean(refreshedUser?.emailVerified);
     setUser(refreshedUser);
@@ -193,6 +196,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     await currentUser.reload();
+    await currentUser.getIdToken(true);
     const updatedUser = firebaseAuth.currentUser;
     const verified = Boolean(
       updatedUser?.emailVerified && isInstitutionalEmail(updatedUser.email)
